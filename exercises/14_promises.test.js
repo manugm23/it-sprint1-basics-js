@@ -23,20 +23,20 @@ test('14_promises-1: should resolve', () => {
   return pickApple('ripe')
     .then(
       result => {
+        expect(result).toBe('ripe apple')
         // throw new Error('això no s'hauria d'executar')
         // expect(result).toBe(/*INTRODUEIX LA TEVA RESPOSTA AQUÍ*/)
-        throw new Error('assert o llança aquí')
       },
       error => {
         // throw new Error('això no s'hauria d'executar')
         // expect(error).toBe(/*INTRODUEIX LA TEVA RESPOSTA AQUÍ*/)
-        throw new Error('assert o llança aquí')
+        throw new Error('això no s\'hauria d\'executar')
       },
     )
     .catch(error => {
       // throw new Error('això no s'hauria d'executar')
       // expect(error).toBe(/*INTRODUEIX LA TEVA RESPOSTA AQUÍ*/)
-      throw new Error('assert o llança aquí')
+      throw new Error('això no s\'hauria d\'executar')
     })
 })
 
@@ -46,18 +46,18 @@ test('14_promises-2: should reject', () => {
       result => {
         // throw new Error('això no s'hauria d'executar')
         // expect(result).toBe(/*INTRODUEIX LA TEVA RESPOSTA AQUÍ*/)
-        throw new Error('assert o llança aquí')
+        throw new Error('això no s\'hauria d\'executar')
       },
       error => {
         // throw new Error('això no s'hauria d'executar')
         // expect(error).toBe(/*INTRODUEIX LA TEVA RESPOSTA AQUÍ*/)
-        throw new Error('assert o llança aquí')
+        expect(error).toBe('unripe apple')
       },
     )
     .catch(error => {
       // throw new Error('això no s'hauria d'executar')
       // expect(error).toBe(/*INTRODUEIX LA TEVA RESPOSTA AQUÍ*/)
-      throw new Error('assert o llança aquí')
+      throw new Error('això no s\'hauria d\'executar')
     })
 })
 
@@ -66,12 +66,12 @@ test('14_promises-3: errors can be caught', () => {
     .then(result => {
       // throw new Error('això no s'hauria d'executar')
       // expect(result).toBe(/*INTRODUEIX LA TEVA RESPOSTA AQUÍ*/)
-      throw new Error('assert o llança aquí')
+      throw new Error('això no s\'hauria d\'executar')
     })
     .catch(error => {
       // throw new Error('això no s'hauria d'executar')
       // expect(error).toBe(/*INTRODUEIX LA TEVA RESPOSTA AQUÍ*/)
-      throw new Error('assert o llança aquí')
+      expect(error.message).toBe('out of apples')
     })
 })
 

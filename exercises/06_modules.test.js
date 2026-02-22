@@ -1,6 +1,9 @@
 import * as Mathy from '../common/Mathy'
 import * as IndexImport from '../common'
 // WRITE YOUR IMPORT STATEMENTS HERE
+import { sqrt as mySqrt, square as mySquare } from '../common/Mathy'
+import _ from 'lodash'
+import lodash from 'lodash'
 
 test('can import Mathy', () => {
   // this one's already done! You're welcome :)
@@ -24,12 +27,12 @@ test('06_modules-1: can import from my node_modules', () => {
 
 test('06_modules-2: can import Mathy', () => {
   // Importa el mòdul Mathy i comprova que funciona correctament
-  expect(Mathy.add(1, 2)).toBe(3)
+  expect(Mathy.sqrt(4)).toBe(2)
 })
 
 test('06_modules-3: can specify what to import, to only retain pieces of the import', () => {
   // Importa només les parts necessàries del mòdul Mathy
-  expect(add(1, 2)).toBe(3)
+  expect(mySqrt(4)).toBe(2)
 })
 
 test('06_modules-4: can import from my node_modules', () => {

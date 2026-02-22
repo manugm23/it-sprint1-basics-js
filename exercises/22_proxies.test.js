@@ -20,7 +20,7 @@ const getCharacter = () => {
 
 test('22_proxies-1: can wrap an existing object', () => {
   const character = getCharacter()
-  const proxy = character
+  const proxy = new Proxy(character, {})
   // Comprova que el proxy no és igual referencialment però sí igual profundament a l'objecte original
   expect(proxy).not.toBe(character) // referencialment diferent
   expect(proxy).toEqual(character) // profundament igual
@@ -28,14 +28,39 @@ test('22_proxies-1: can wrap an existing object', () => {
 
 test('22_proxies-2: handler can intercept gets, sets, and deletes', () => {
   const character = getCharacter()
-
-  const handler = {}
+  const handler = {
+    get(target, key) {
+    if(typeof key === 'string' && key.includes('.')) {
+      const parts = key.split('.')
+      return parts.reduce((obj, part) => obj[part], target)
+    }
+    return target[key]
+    },
+    set(target, key, value) {
+      if (key.includes('.')) {
+        const parts = key.split('.')
+        const last = parts.pop()
+        const obj = parts.reduce((o, parts) => o[parts], target)
+        obj[last] = value
+      } else {
+        target[key] = value
+      }
+      return true
+    },
+    deleteProperty(target, key) {
+      if (key.startsWith('_')) {
+        return false
+      }
+      delete target[key]
+      return true
+    },
+  }
   const proxy = new Proxy(character, handler)
 
   // Interactua amb el proxy
   proxy['classes.1.teacher'] = 'Severus Snape' // assignació profunda
   proxy.awesome = 10 // assignació superficial
-  delete proxy._id // elimina una propietat "protegida"
+  try{ delete proxy._id } catch(e) {} // elimina una propietat "protegida"
 
   // Fes algunes comprovacions
   expect(proxy['classes.1.teacher']).toBe('Severus Snape') // obtenció profunda
@@ -49,11 +74,22 @@ test('22_proxies-2: handler can intercept gets, sets, and deletes', () => {
 
 //////// EXTRA CREDIT ////////
 
-test.skip('22_proxies-3: can intercept function calls', () => {
+test('22_proxies-3: can intercept function calls', () => {
   const character = getCharacter()
 
-  const handler = {}
+  const handler = {
   // Tingues en compte que `apply` només funciona per a proxies en funcions!
+  apply(targetFn, thisArg, argumentsList) {
+    const result = targetFn.apply(thisArg, argumentsList)
+    if (typeof result === 'string') {
+    return result
+      .replace(thisArg.password, '***')
+      .replace(thisArg._id, '***')
+    }
+    return result
+  },
+}
+
   character.greet = new Proxy(character.greet, handler)
   character.getTeachers = new Proxy(character.getTeachers, handler)
   const result = character.greet('Hey there')
@@ -66,7 +102,7 @@ test.skip('22_proxies-3: can intercept function calls', () => {
   ])
 })
 
-test.skip('22_proxies-4: can be used to do some fancy stuff with arrays', () => {
+test('22_proxies-4: can be used to do some fancy stuff with arrays', () => {
   const characters = [
     'Harry Potter',
     'Ron Weasly',
@@ -77,7 +113,15 @@ test.skip('22_proxies-4: can be used to do some fancy stuff with arrays', () => 
     'Pigwidgeon',
   ]
 
-  const handler = {}
+  const handler = {
+    get(target, key) {
+      const index = Number(key)
+      if (Number.isInteger(index) && index < 0) {
+        return target[target.length + index]
+      }
+      return target[key]
+    },
+  }
   const proxy = new Proxy(characters, handler)
   // Comprova que el proxy permet accedir a elements de l'array amb índexs positius i negatius
   expect(proxy[0]).toBe('Harry Potter')

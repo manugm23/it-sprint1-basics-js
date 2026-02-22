@@ -7,13 +7,9 @@ test('17_public-class-fields-1: public class fields help us avoid .bind-ing ever
   }
 
   class MyComponent extends FakeReactComponent {
-    constructor(...args) {
-      super(...args)
-      // no volem haver de fer això...
-      this.handleClick = this.handleClick.bind(this) // trist :-(
-    }
+    
     // converteix això en un camp públic de classe perquè s'autolligui
-    handleClick({target: {value}}) {
+    handleClick = ({target: {value}}) => {
       this.props.onClick(value)
     }
     render() {
@@ -25,10 +21,14 @@ test('17_public-class-fields-1: public class fields help us avoid .bind-ing ever
       this.handleClick(fakeEvent)
     }
   }
-
-  const onClick = jest.fn()
+  let timesCalled = 0
+  let lastCalledWith = null
+  const onClick = (value) => {
+    timesCalled++
+    lastCalledWith = value
+  }
   const myComponent = new MyComponent({onClick})
   myComponent.testClick('hello world')
-  expect(onClick).toHaveBeenCalledTimes(1)
-  expect(onClick).toHaveBeenCalledWith('hello world')
+  expect(timesCalled).toBe(1)
+  expect(lastCalledWith).toBe('hello world')
 })
